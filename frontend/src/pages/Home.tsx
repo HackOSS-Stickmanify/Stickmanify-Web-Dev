@@ -144,51 +144,98 @@ export default function Home() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {recentJobs.map((job) => (
-              <Card
+              <JobCard
                 key={job.jobId}
-                className="rounded-2xl border border-black/8 bg-white text-black shadow-sm hover:shadow-md hover:border-black/14 transition group"
-              >
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm text-black/75">
-                    {job.jobName || `Job #${job.jobId}`}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="h-28 rounded-xl bg-black/3 border border-black/6 flex items-center justify-center overflow-hidden">
-                    <StickmanIcon width={28} strokeWidth={3} className="opacity-10 group-hover:opacity-20 transition" />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs rounded-full border border-black/12 px-2 py-0.5 text-black/45">
-                      Done
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        variant="ghost"
-                        className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-black hover:bg-black/6"
-                        disabled={!job.stickmanifiedS3ObjectKey || downloadingId === job.jobId}
-                        onClick={() => handleOpen(job)}
-                        aria-label={`Open ${job.jobName || `Job #${job.jobId}`}`}
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-red-500 hover:bg-red-50"
-                        disabled={deletingId === job.jobId}
-                        onClick={() => handleDelete(job)}
-                        aria-label={`Delete ${job.jobName || `Job #${job.jobId}`}`}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                job={job}
+                downloadingId={downloadingId}
+                deletingId={deletingId}
+                onOpen={handleOpen}
+                onDelete={handleDelete}
+              />
             ))}
           </div>
         )}
       </section>
     </div>
+  );
+}
+
+function JobCard({
+  job,
+  downloadingId,
+  deletingId,
+  onOpen,
+  onDelete,
+}: {
+  job: CompletedJob;
+  downloadingId: number | null;
+  deletingId: number | null;
+  onOpen: (job: CompletedJob) => void;
+  onDelete: (job: CompletedJob) => void;
+}) {
+  const [videoSrc, setVideoSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (job.stickmanifiedS3ObjectKey) {
+      getDownloadUrl(job.stickmanifiedS3ObjectKey)
+        .then((authenticatedUrl) => {
+          setVideoSrc(authenticatedUrl);
+        })
+        .catch((err) => {
+          console.error("Failed to fetch signed preview URL for job:", job.jobId, err);
+        });
+    }
+  }, [job.stickmanifiedS3ObjectKey, job.jobId]);
+
+  return (
+    <Card className="rounded-2xl border border-black/8 bg-white text-black shadow-sm hover:shadow-md hover:border-black/14 transition group">
+      <CardHeader className="pb-2">
+        <CardTitle className="text-sm text-black/75 truncate">
+          {job.jobName || `Job #${job.jobId}`}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="h-28 rounded-xl bg-black/3 border border-black/6 flex items-center justify-center overflow-hidden relative">
+          {videoSrc ? (
+            <video
+              src={videoSrc}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="w-full h-full object-contain"
+            />
+          ) : (
+            <StickmanIcon width={28} strokeWidth={3} className="opacity-10 group-hover:opacity-20 transition" />
+          )}
+        </div>
+        <div className="flex items-center justify-between">
+          <span className="text-xs rounded-full border border-black/12 px-2 py-0.5 text-black/45">
+            Done
+          </span>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-black hover:bg-black/6"
+              disabled={!job.stickmanifiedS3ObjectKey || downloadingId === job.jobId}
+              onClick={() => onOpen(job)}
+              aria-label={`Open ${job.jobName || `Job #${job.jobId}`}`}
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-red-500 hover:bg-red-50"
+              disabled={deletingId === job.jobId}
+              onClick={() => onDelete(job)}
+              aria-label={`Delete ${job.jobName || `Job #${job.jobId}`}`}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
