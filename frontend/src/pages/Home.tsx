@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Input } from "@/components/ui/input";
 import { ExternalLink, Trash2 } from "lucide-react";
 import CreateDialog from "@/pages/CreateDialogue";
 import {
@@ -78,7 +77,7 @@ export default function Home() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8 sm:space-y-10">
       <div className="relative text-center pt-2">
         <div className="pointer-events-none absolute -left-2 top-0 opacity-[0.09] anim-sway hidden lg:block">
           <StickmanIcon width={52} strokeWidth={2.5} />
@@ -87,31 +86,22 @@ export default function Home() {
           <StickmanIcon width={52} strokeWidth={2.5} />
         </div>
 
-        <h1 className="text-4xl font-extrabold tracking-tight text-black">
+        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-black px-2">
           What would you Stickmanify today?
         </h1>
-        <p className="mt-2 text-sm text-black/40">
+        <p className="mt-2 text-sm sm:text-base text-black/40 px-4">
           Upload a 8sec video @ 16fps and we'll turn it into a stickman animation.
         </p>
       </div>
 
-      <div className="flex justify-center">
+      <div className="flex justify-center px-4">
         <div className="w-full max-w-3xl flex justify-center">
-          {/* <div className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-3 py-2 shadow-sm"> */}
-            {/* <Input
-              placeholder="Enter a prompt / Upload a video"
-              className="h-11 flex-1 border-0 bg-transparent text-black placeholder:text-black/30 focus-visible:ring-0 shadow-none"
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter") setDialogOpen(true); }}
-            /> */}
             <Button
               className="h-10 rounded-full bg-black text-white font-bold px-6 hover:bg-black/85 transition"
               onClick={() => setDialogOpen(true)}
             >
               Try it!
             </Button>
-          {/* </div> */}
         </div>
       </div>
 
@@ -123,7 +113,7 @@ export default function Home() {
         onJobCreated={loadJobs}
       />
 
-      <section className="space-y-3">
+      <section className="space-y-4">
         <div className="flex items-end justify-between">
           <h2 className="text-xl font-semibold text-black">Recent jobs</h2>
           <span className="text-xs text-black/35">
@@ -142,7 +132,7 @@ export default function Home() {
         ) : recentJobs.length === 0 ? (
           <EmptyState message="No completed jobs yet" />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {recentJobs.map((job) => (
               <JobCard
                 key={job.jobId}
@@ -188,7 +178,7 @@ function JobCard({
   }, [job.stickmanifiedS3ObjectKey, job.jobId]);
 
   return (
-    <Card className="rounded-2xl border border-black/8 bg-white text-black shadow-sm hover:shadow-md hover:border-black/14 transition group">
+    <Card className="rounded-2xl border border-black/8 bg-white text-black shadow-sm hover:shadow-md hover:border-black/14 transition group w-full min-w-0">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm text-black/75 truncate">
           {job.jobName || `Job #${job.jobId}`}

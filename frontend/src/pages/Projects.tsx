@@ -184,15 +184,18 @@ export default function Projects() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-48 max-w-xs">
+    <div className="space-y-6 sm:space-y-8">
+      {/* Refactored Header / Action Bar for Mobile */}
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        
+        {/* Search Input - Full width on mobile */}
+        <div className="relative w-full sm:flex-1 sm:min-w-48 sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-black/30 pointer-events-none" />
           <Input
             placeholder="Search projects..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9 h-10 rounded-full bg-white border-black/10 text-black placeholder:text-black/30 shadow-sm focus-visible:ring-black/20"
+            className="pl-9 w-full h-10 rounded-full bg-white border-black/10 text-black placeholder:text-black/30 shadow-sm focus-visible:ring-black/20"
           />
           {search && (
             <button className="absolute right-3 top-1/2 -translate-y-1/2 text-black/30 hover:text-black transition"
@@ -202,18 +205,22 @@ export default function Projects() {
           )}
         </div>
 
-        <span className="text-xs text-black/35 hidden sm:inline">Filter:</span>
-        {(["name", "status", "date"] as FilterKey[]).map((key) => (
-          <FilterPill
-            key={key}
-            label={key.charAt(0).toUpperCase() + key.slice(1)}
-            active={filterKey === key}
-            dir={filterKey === key ? sortDir : undefined}
-            onClick={() => handleFilterPill(key)}
-          />
-        ))}
+        {/* Filters - Wrapping supported on smaller screens */}
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <span className="text-xs text-black/35 hidden sm:inline">Filter:</span>
+          {(["name", "status", "date"] as FilterKey[]).map((key) => (
+            <FilterPill
+              key={key}
+              label={key.charAt(0).toUpperCase() + key.slice(1)}
+              active={filterKey === key}
+              dir={filterKey === key ? sortDir : undefined}
+              onClick={() => handleFilterPill(key)}
+            />
+          ))}
+        </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        {/* Action Controls - Align End on Mobile */}
+        <div className="flex items-center justify-end gap-2 w-full sm:w-auto sm:ml-auto">
           <Button variant="ghost"
             className="h-9 w-9 px-0 rounded-full text-black/40 hover:text-black hover:bg-black/6"
             title={`Sort ${sortDir === "asc" ? "descending" : "ascending"}`}
@@ -233,7 +240,7 @@ export default function Projects() {
       <section className="space-y-4">
         <div className="flex items-end justify-between">
           <h2 className="text-2xl font-semibold text-black">Jobs</h2>
-          <span className="text-xs text-black/35">
+          <span className="text-xs text-black/35 text-right">
             {jobCount === null ? `${projects.length} visible` : `${jobCount} total`}
             {search && ` matching "${search}"`}
           </span>
@@ -250,7 +257,7 @@ export default function Projects() {
         ) : projects.length === 0 ? (
           <EmptyState message={search ? `No jobs match "${search}"` : "No jobs yet"} />
         ) : viewMode === "grid" ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {projects.map((p) => (
               <ProjectCard
                 key={p.id}
@@ -305,7 +312,7 @@ function StatusBadge({ status, percentageCompleted }: { status: ProjectStatus; p
   const label = status === "Open" && percentageCompleted !== undefined
     ? `${percentageCompleted}%`
     : status;
-  return <span className={cn("rounded-full border px-2.5 py-0.5 text-xs", styles[status])}>{label}</span>;
+  return <span className={cn("rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap", styles[status])}>{label}</span>;
 }
 
 function ProjectCard({
@@ -324,7 +331,6 @@ function ProjectCard({
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    // Only attempt to fetch a signed URL if the job is completed and has an object key
     if (project.status === "Done" && project.objectKey) {
       getDownloadUrl(project.objectKey)
         .then((authenticatedUrl) => {
@@ -339,14 +345,13 @@ function ProjectCard({
   return (
     <Card className="rounded-2xl border border-black/8 bg-white text-black shadow-sm hover:shadow-md hover:border-black/14 transition group">
       <div className="p-4 pb-2">
-        <p className="text-sm font-semibold text-black/75 leading-snug">{project.name}</p>
+        <p className="text-sm font-semibold text-black/75 leading-snug truncate">{project.name}</p>
       </div>
       <div className="px-4 pb-4 space-y-3">
-        {/* Video Wrapper Container */}
         <div className="h-32 rounded-xl bg-black/3 border border-black/6 flex items-center justify-center overflow-hidden relative">
           {project.status === "Done" && videoSrc ? (
             <video
-              src={videoSrc} // Uses the resolved signed URL containing AWS auth parameters
+              src={videoSrc}
               autoPlay
               muted
               loop
@@ -357,8 +362,8 @@ function ProjectCard({
             <StickmanIcon className="opacity-10 group-hover:opacity-20 transition" width={24} />
           )}
         </div>
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-black/35">{project.edited}</span>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs text-black/35 truncate">{project.edited}</span>
           <StatusBadge status={project.status} percentageCompleted={project.percentageCompleted} />
         </div>
         <div className="flex items-center gap-2">
@@ -368,12 +373,12 @@ function ProjectCard({
             disabled={!project.objectKey || downloading}
             onClick={() => onDownload(project)}
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5 mr-1 sm:mr-0" />
             {downloading ? "Opening" : "Open"}
           </Button>
           <Button
             variant="ghost"
-            className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-red-500 hover:bg-red-50"
+            className="h-8 w-8 px-0 rounded-full shrink-0 text-black/35 hover:text-red-500 hover:bg-red-50"
             disabled={deleting}
             onClick={() => onDelete(project)}
             aria-label={`Delete ${project.name}`}
@@ -386,6 +391,7 @@ function ProjectCard({
   );
 }
 
+// Refactored List Row for Mobile Data Density Constraints
 function ProjectRow({
   project,
   downloading,
@@ -400,32 +406,50 @@ function ProjectRow({
   onDelete: (project: Project) => void;
 }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-black/8 bg-white px-5 py-3 hover:shadow-sm hover:border-black/14 transition group">
+    <div className="flex items-center gap-3 sm:gap-4 rounded-2xl border border-black/8 bg-white p-3 sm:px-5 sm:py-3 hover:shadow-sm hover:border-black/14 transition group">
+      {/* Icon - Always visible, but shrinks correctly */}
       <div className="h-9 w-9 rounded-xl bg-black/4 border border-black/6 flex items-center justify-center shrink-0">
         <StickmanIcon className="opacity-15 group-hover:opacity-30 transition" width={14} strokeWidth={3.5} />
       </div>
-      <span className="flex-1 text-sm text-black/75 font-medium">{project.name}</span>
-      <span className="text-xs text-black/35 hidden sm:inline">{project.edited}</span>
-      <StatusBadge status={project.status} percentageCompleted={project.percentageCompleted} />
-      <Button
-        variant="ghost"
-        className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-black hover:bg-black/6"
-        disabled={!project.objectKey || downloading}
-        onClick={() => onDownload(project)}
-        aria-label={`Open ${project.name}`}
-      >
-        <ExternalLink className="h-3.5 w-3.5" />
-      </Button>
-      <Button
-        variant="ghost"
-        className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-red-500 hover:bg-red-50"
-        disabled={deleting}
-        onClick={() => onDelete(project)}
-        aria-label={`Delete ${project.name}`}
-      >
-        <Trash2 className="h-3.5 w-3.5" />
-      </Button>
-      <ChevronRight className="h-4 w-4 text-black/20 group-hover:text-black/50 transition" />
+      
+      {/* Text Container - Truncates on small viewports and stacks meta data vertically */}
+      <div className="flex-1 min-w-0 flex flex-col justify-center">
+        <span className="text-sm text-black/75 font-medium truncate">{project.name}</span>
+        {/* Mobile Meta Row */}
+        <div className="flex items-center gap-2 mt-1 sm:hidden">
+          <StatusBadge status={project.status} percentageCompleted={project.percentageCompleted} />
+          <span className="text-xs text-black/35 truncate">{project.edited}</span>
+        </div>
+      </div>
+
+      {/* Desktop Meta Row - Hidden on mobile */}
+      <div className="hidden sm:flex items-center gap-4 shrink-0">
+        <span className="text-xs text-black/35">{project.edited}</span>
+        <StatusBadge status={project.status} percentageCompleted={project.percentageCompleted} />
+      </div>
+
+      {/* Action Area */}
+      <div className="flex items-center gap-1 shrink-0 ml-auto">
+        <Button
+          variant="ghost"
+          className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-black hover:bg-black/6"
+          disabled={!project.objectKey || downloading}
+          onClick={() => onDownload(project)}
+          aria-label={`Open ${project.name}`}
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Button>
+        <Button
+          variant="ghost"
+          className="h-8 w-8 px-0 rounded-full text-black/35 hover:text-red-500 hover:bg-red-50"
+          disabled={deleting}
+          onClick={() => onDelete(project)}
+          aria-label={`Delete ${project.name}`}
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </Button>
+        <ChevronRight className="h-4 w-4 text-black/20 group-hover:text-black/50 transition hidden sm:block" />
+      </div>
     </div>
   );
 }

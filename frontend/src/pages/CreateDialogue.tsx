@@ -24,7 +24,6 @@ export default function CreateDialog({
   triggerVariant = "sidebar",
   open: controlledOpen,
   onOpenChange: setControlledOpen,
-  // initialPrompt = "",
   onJobCreated,
 }: {
   triggerVariant?: "sidebar" | "button" | "none";
@@ -38,7 +37,6 @@ export default function CreateDialog({
   const setOpen = setControlledOpen ?? setInternalOpen;
 
   const [step,     setStep]     = useState(0);
-  // const [name,     setName]     = useState(initialPrompt);
   const [name,     setName]     = useState("");
   const [remarks,  setRemarks]  = useState("");
   const [file,     setFile]     = useState<File | null>(null);
@@ -48,7 +46,6 @@ export default function CreateDialog({
 
   function handleOpenChange(v: boolean) {
     if (v) {
-      // setName(initialPrompt || "");
       setStep(0);
       setError("");
       setSuccess("");
@@ -72,11 +69,6 @@ export default function CreateDialog({
 
     try {
       await uploadAndCreateJob(file, jobNamePayload);
-//       console.log("Current file state:", file);
-//       console.log("Current name state:", name); // <-- Is this printing an empty string or undefined?
-//       if (!name) {
-//   console.error("Job name state is empty before calling API!");
-// }
       setSuccess("Job queued successfully.");
       setName("");
       setRemarks("");
@@ -123,15 +115,15 @@ export default function CreateDialog({
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogTitle className="sr-only">Start a creation</DialogTitle>
         <DialogContent
-          className="p-0 gap-0 max-w-2xl border border-black/10 bg-white text-black shadow-xl overflow-hidden"
+          className="p-0 gap-0 w-[95vw] sm:max-w-2xl border border-black/10 bg-white text-black shadow-xl overflow-hidden max-h-[90dvh]"
           showCloseButton={false}
         >
-          <div className="flex min-h-110">
+          <div className="flex flex-col md:flex-row h-full max-h-[90dvh] overflow-y-auto md:overflow-visible min-h-[auto] md:min-h-[28rem]">
 
-            {/* ── Left: step progress panel ──────────────────── */}
-            <div className="w-52 shrink-0 border-r border-black/8 bg-black/2 flex flex-col p-5 gap-1">
+            {/* ── Top/Left: step progress panel ──────────────────── */}
+            <div className="w-full md:w-52 shrink-0 border-b md:border-b-0 md:border-r border-black/8 bg-black/2 flex flex-col p-4 md:p-5 gap-1">
               {/* Logo mark */}
-              <div className="flex items-center gap-2 mb-5">
+              <div className="hidden md:flex items-center gap-2 mb-5">
                 <svg viewBox="0 0 28 48" width="14" fill="none" stroke="black" strokeWidth="2.5" strokeLinecap="round" className="opacity-50">
                   <circle cx="14" cy="6" r="5"/>
                   <line x1="14" y1="11" x2="14" y2="30"/>
@@ -143,32 +135,36 @@ export default function CreateDialog({
                 <span className="text-xs font-bold text-black/40 tracking-wider uppercase">New creation</span>
               </div>
 
-              {STEPS.map((s, i) => {
-                const done    = i < step;
-                const active  = i === step;
-                const upcoming = i > step;
-                return (
-                  <div key={i} className="flex items-start gap-3 py-2.5">
-                    <div className={cn(
-                      "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold border transition-all",
-                      done    && "bg-black border-black text-white",
-                      active  && "bg-black border-black text-white ring-2 ring-black/15",
-                      upcoming && "border-black/20 text-black/30 bg-transparent"
-                    )}>
-                      {done ? <Check className="h-3 w-3" /> : i + 1}
-                    </div>
-                    <div className={cn("leading-tight", upcoming && "opacity-35")}>
-                      <div className={cn("text-xs font-semibold", active ? "text-black" : "text-black/55")}>
-                        {s.title}
+              {/* Steps container: horizontally scrollable on mobile */}
+              <div className="flex flex-row md:flex-col gap-4 md:gap-1 overflow-x-auto pb-2 md:pb-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                {STEPS.map((s, i) => {
+                  const done    = i < step;
+                  const active  = i === step;
+                  const upcoming = i > step;
+                  return (
+                    <div key={i} className="flex items-start gap-2 md:gap-3 py-1 md:py-2.5 shrink-0">
+                      <div className={cn(
+                        "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold border transition-all",
+                        done    && "bg-black border-black text-white",
+                        active  && "bg-black border-black text-white ring-2 ring-black/15",
+                        upcoming && "border-black/20 text-black/30 bg-transparent"
+                      )}>
+                        {done ? <Check className="h-3 w-3" /> : i + 1}
                       </div>
-                      <div className="text-[11px] text-black/35 mt-0.5">{s.desc}</div>
+                      <div className={cn("leading-tight", upcoming && "opacity-35")}>
+                        <div className={cn("text-xs font-semibold whitespace-nowrap md:whitespace-normal", active ? "text-black" : "text-black/55")}>
+                          {s.title}
+                        </div>
+                        {/* Hide description on mobile to save horizontal space */}
+                        <div className="hidden md:block text-[11px] text-black/35 mt-0.5">{s.desc}</div>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
 
-              {/* Progress bar */}
-              <div className="mt-auto pt-4 border-t border-black/8">
+              {/* Progress bar: hidden on mobile */}
+              <div className="hidden md:block mt-auto pt-4 border-t border-black/8">
                 <p className="text-[10px] text-black/25 uppercase tracking-wider">
                   Step {step + 1} of {STEPS.length}
                 </p>
@@ -181,8 +177,8 @@ export default function CreateDialog({
               </div>
             </div>
 
-            {/* ── Right: form area ────────────────────────────── */}
-            <div className="flex flex-1 flex-col p-6 gap-4">
+            {/* ── Right/Bottom: form area ────────────────────────────── */}
+            <div className="flex flex-1 flex-col p-4 md:p-6 gap-4">
               <div>
                 <h2 className="text-lg font-bold text-black">{STEPS[step].title}</h2>
                 <p className="text-sm text-black/40 mt-0.5">{STEPS[step].desc}</p>
@@ -200,11 +196,11 @@ export default function CreateDialog({
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Dance Clip v1 / Street performer doing backflips"
-                      className="h-11 bg-white border-black/10 text-black placeholder:text-black/25 focus-visible:ring-black/20"
+                      className="h-11 bg-white border-black/10 text-black placeholder:text-black/25 focus-visible:ring-black/20 text-base md:text-sm"
                       autoFocus
                     />
                     <p className="text-xs text-black/30 flex items-center gap-1.5 mt-1">
-                      <Sparkles className="h-3 w-3" />
+                      <Sparkles className="h-3 w-3 shrink-0" />
                       Be descriptive — this helps our AI match the right style.
                     </p>
                   </div>
@@ -214,9 +210,9 @@ export default function CreateDialog({
                 {step === 1 && (
                   <div className="space-y-3">
                     <Label className="text-xs text-black/50">Video file</Label>
-                    <label className="flex flex-col items-center justify-center gap-3 cursor-pointer rounded-2xl border border-dashed border-black/15 bg-black/2 px-4 py-10 text-sm text-black/45 hover:bg-black/4 hover:border-black/25 transition">
+                    <label className="flex flex-col items-center justify-center gap-3 cursor-pointer rounded-2xl border border-dashed border-black/15 bg-black/2 px-4 py-8 md:py-10 text-sm text-black/45 hover:bg-black/4 hover:border-black/25 transition">
                       <Upload className="h-8 w-8 text-black/25" />
-                      <span className="text-center">
+                      <span className="text-center break-all">
                         {file ? fileLabel : "Click to choose a video file"}
                       </span>
                       {!file && <span className="text-xs text-black/25">mp4, mov, webm accepted</span>}
@@ -245,7 +241,7 @@ export default function CreateDialog({
                         value={remarks}
                         onChange={(e) => setRemarks(e.target.value)}
                         placeholder="Timing notes, music vibe, style hints..."
-                        className="min-h-22 resize-none rounded-2xl border-black/10 bg-white text-black placeholder:text-black/25 focus-visible:ring-black/20"
+                        className="min-h-[5.5rem] resize-none rounded-2xl border-black/10 bg-white text-black placeholder:text-black/25 focus-visible:ring-black/20 text-base md:text-sm"
                       />
                     </div>
                     {/* Summary */}
@@ -270,7 +266,7 @@ export default function CreateDialog({
               </div>
 
               {/* Navigation */}
-              <div className="flex items-center gap-3 pt-2 border-t border-black/8">
+              <div className="flex flex-wrap items-center gap-2 md:gap-3 pt-4 border-t border-black/8 mt-auto">
                 {step > 0 ? (
                   <Button variant="ghost"
                     className="h-10 px-4 rounded-full text-black/45 hover:text-black hover:bg-black/6 gap-2"

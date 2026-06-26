@@ -104,10 +104,11 @@ export default function Login() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex min-h-screen max-w-6xl items-center gap-12 px-6 py-10">
+      {/* Corrected Layout Wrapper: Added flex-col, lg:flex-row, and responsive gap */}
+      <div className="relative mx-auto flex flex-col lg:flex-row min-h-screen max-w-6xl items-center justify-center gap-8 lg:gap-12 px-6 py-10 z-10">
 
         {/* ── Left hero ──────────────────────────────────────── */}
-        <div className="flex-1 space-y-6">
+        <div className="w-full lg:flex-1 space-y-6 flex flex-col items-center text-center lg:items-start lg:text-left">
           {/* Brand */}
           <div className="flex items-center gap-4">
             <svg viewBox="0 0 44 80" width="44" fill="none" stroke="black" strokeWidth="3" strokeLinecap="round" className="anim-sway shrink-0" style={{ transformOrigin: "bottom center" }}>
@@ -118,7 +119,7 @@ export default function Login() {
               <line x1="22" y1="46" x2="8"  y2="70"/>
               <line x1="22" y1="46" x2="36" y2="70"/>
             </svg>
-            <div>
+            <div className="text-left">
               <h1 className="text-5xl sm:text-6xl font-extrabold leading-none tracking-tight text-black">
                 Stickmanify
               </h1>
@@ -131,7 +132,7 @@ export default function Login() {
             synced with music using computer vision and generative AI.
           </p>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 items-center lg:items-start">
             {[
               "Pose detection via computer vision",
               "Beat-aligned stickman animations",
@@ -146,7 +147,7 @@ export default function Login() {
 
           <Button
             variant="secondary"
-            className="rounded-full border border-black/12 bg-black/5 text-black/65 hover:bg-black hover:text-white transition"
+            className="rounded-full border border-black/12 bg-black/5 text-black/65 hover:bg-black hover:text-white transition w-full sm:w-auto"
           >
             Learn more
           </Button>
@@ -154,7 +155,7 @@ export default function Login() {
 
         {/* ── Right login card ───────────────────────────────── */}
         <div className="w-full max-w-sm shrink-0">
-          <Card className="rounded-2xl border border-black/10 bg-white text-black shadow-xl">
+          <Card className="rounded-2xl border border-black/10 bg-white text-black shadow-xl w-full">
             <form onSubmit={handleLogin}>
             <CardHeader className="pb-2 text-center">
               <CardTitle className="text-xl font-bold text-black/75">Welcome back</CardTitle>
@@ -162,7 +163,7 @@ export default function Login() {
             </CardHeader>
 
             <CardContent className="space-y-4 pt-2">
-              <div className="space-y-2">
+              <div className="space-y-2 text-left">
                 <Label htmlFor="email" className="text-xs text-black/50">Email</Label>
                 <Input
                   id="email"
@@ -174,7 +175,7 @@ export default function Login() {
                   required
                 />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 text-left">
                 <Label htmlFor="password" className="text-xs text-black/50">Password</Label>
                 <Input
                   id="password"

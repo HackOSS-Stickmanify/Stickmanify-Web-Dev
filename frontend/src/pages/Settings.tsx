@@ -119,9 +119,9 @@ export default function Settings() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-black">Settings</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-black">Settings</h1>
         <p className="mt-1 text-sm text-black/40">Manage frontend account and backend job controls.</p>
       </div>
 
@@ -130,7 +130,7 @@ export default function Settings() {
           <StickmanIcon width={72} strokeWidth={2} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <SettingsTile
             title="Profile details"
             description="Update your Supabase account profile."
@@ -150,14 +150,14 @@ export default function Settings() {
 
         {isAdmin && (
           <Card className="mt-4 rounded-2xl border border-black/8 bg-white text-black shadow-sm">
-            <CardContent className="space-y-4 py-6">
+            <CardContent className="space-y-4 py-5 sm:py-6">
               <div>
                 <h2 className="text-sm font-semibold text-black/80">Admin: user max jobs</h2>
                 <p className="mt-0.5 text-xs text-black/40">
                   Update a user's maximum active and completed job allowance.
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-[1fr_140px_auto] sm:items-end">
+              <div className="grid gap-3 grid-cols-1 sm:grid-cols-[1fr_140px_auto] sm:items-end">
                 <div className="space-y-2">
                   <Label htmlFor="max-jobs-user-id" className="text-xs text-black/50">User ID</Label>
                   <Input
@@ -180,7 +180,7 @@ export default function Settings() {
                   />
                 </div>
                 <Button
-                  className="h-11 rounded-full bg-black text-white font-semibold hover:bg-black/85"
+                  className="w-full sm:w-auto h-11 rounded-full bg-black text-white font-semibold hover:bg-black/85"
                   disabled={adminLoading}
                   onClick={handleUpdateMaxJobs}
                 >
@@ -195,7 +195,7 @@ export default function Settings() {
       </div>
 
       <Dialog open={activeDialog === "profile"} onOpenChange={(v) => !v && setActiveDialog(null)}>
-        <DialogContent className="sm:max-w-sm border border-black/8 bg-white text-black shadow-xl">
+        <DialogContent className="w-[95vw] max-w-[400px] sm:max-w-sm rounded-2xl border border-black/8 bg-white text-black shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-black">Profile details</DialogTitle>
             <DialogDescription className="text-black/45">
@@ -227,10 +227,10 @@ export default function Settings() {
             {profileError && <InlineError message={profileError} />}
             {profileMessage && <InlineMessage message={profileMessage} />}
           </div>
-          <DialogFooter className="gap-2 mt-2">
-            <Button variant="ghost" className="rounded-full text-black/50 hover:text-black hover:bg-black/6"
+          <DialogFooter className="flex-col sm:flex-row gap-2 mt-2">
+            <Button variant="ghost" className="w-full sm:w-auto rounded-full text-black/50 hover:text-black hover:bg-black/6"
               onClick={() => setActiveDialog(null)}>Cancel</Button>
-            <Button className="rounded-full bg-black text-white font-semibold hover:bg-black/85"
+            <Button className="w-full sm:w-auto rounded-full bg-black text-white font-semibold hover:bg-black/85"
               disabled={profileLoading}
               onClick={handleSaveProfile}>
               {profileLoading ? "Saving..." : "Save changes"}
@@ -241,7 +241,7 @@ export default function Settings() {
 
       <Dialog open={activeDialog === "deleteData"}
         onOpenChange={(v) => { if (!v) { setDeleteDataConfirm(""); setDeleteDataError(""); setActiveDialog(null); } }}>
-        <DialogContent className="sm:max-w-sm border border-black/8 bg-white text-black shadow-xl">
+        <DialogContent className="w-[95vw] max-w-[400px] sm:max-w-sm rounded-2xl border border-black/8 bg-white text-black shadow-xl">
           <DialogHeader>
             <DialogTitle className="text-black flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-red-500" />
@@ -260,12 +260,12 @@ export default function Settings() {
               className="h-11 bg-white border-black/10 text-black placeholder:text-black/20 focus-visible:ring-red-400/30" />
             {deleteDataError && <InlineError message={deleteDataError} />}
           </div>
-          <DialogFooter className="gap-2 mt-2">
-            <Button variant="ghost" className="rounded-full text-black/50 hover:text-black hover:bg-black/6"
+          <DialogFooter className="flex-col sm:flex-row gap-2 mt-2">
+            <Button variant="ghost" className="w-full sm:w-auto rounded-full text-black/50 hover:text-black hover:bg-black/6"
               onClick={() => { setDeleteDataConfirm(""); setDeleteDataError(""); setActiveDialog(null); }}>Cancel</Button>
-            <Button className="rounded-full bg-red-500 text-white font-semibold hover:bg-red-600 disabled:opacity-30"
+            <Button className="w-full sm:w-auto rounded-full bg-red-500 text-white font-semibold hover:bg-red-600 disabled:opacity-30"
               disabled={deleteDataConfirm !== "DELETE" || deleteDataLoading} onClick={handleDeleteData}>
-              {deleteDataLoading ? "Deleting..." : "Delete completed jobs"}
+              {deleteDataLoading ? "Deleting..." : "Delete jobs"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -293,18 +293,20 @@ function SettingsTile({ title, description, icon, actionLabel, onClick, danger =
       tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onClick(); }}
     >
-      <CardContent className="flex items-center gap-4 py-6">
-        <div className={cn(
-          "flex h-11 w-11 items-center justify-center rounded-2xl shrink-0",
-          danger ? "bg-red-50 text-red-500" : "bg-black/5 text-black/55"
-        )}>
-          {icon}
+      <CardContent className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 py-5 sm:py-6">
+        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 w-full">
+          <div className={cn(
+            "flex h-11 w-11 items-center justify-center rounded-2xl shrink-0",
+            danger ? "bg-red-50 text-red-500" : "bg-black/5 text-black/55"
+          )}>
+            {icon}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-semibold text-black/80 truncate">{title}</div>
+            <div className="mt-0.5 text-xs text-black/40 leading-relaxed line-clamp-2">{description}</div>
+          </div>
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-black/80">{title}</div>
-          <div className="mt-0.5 text-xs text-black/40 leading-relaxed">{description}</div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 w-full sm:w-auto pl-[56px] sm:pl-0">
           <Button
             variant="secondary"
             className={cn(
@@ -317,7 +319,7 @@ function SettingsTile({ title, description, icon, actionLabel, onClick, danger =
           >
             {actionLabel}
           </Button>
-          <ChevronRight className="h-4 w-4 text-black/20" />
+          <ChevronRight className="hidden sm:block h-4 w-4 text-black/20" />
         </div>
       </CardContent>
     </Card>
