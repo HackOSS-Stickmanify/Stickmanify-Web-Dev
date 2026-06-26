@@ -90,7 +90,7 @@ export default function Home() {
           What would you Stickmanify today?
         </h1>
         <p className="mt-2 text-sm sm:text-base text-black/40 px-4">
-          Upload a 8sec video @ 16fps and we'll turn it into a stickman animation.
+          Upload a 5sec video @ 16fps and we'll turn it into a stickman animation.
         </p>
       </div>
 
