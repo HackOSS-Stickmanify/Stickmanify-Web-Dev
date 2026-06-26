@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -79,6 +79,8 @@ export default function Projects() {
   const [downloadingId,  setDownloadingId]  = useState<number | null>(null);
   const [deletingId,     setDeletingId]     = useState<number | null>(null);
 
+  const prevInProgressRef = useRef<InProgressJob[]>([]);
+
   const loadJobs = useCallback(async () => {
     setJobsLoading(true);
     setJobsError("");
@@ -110,6 +112,19 @@ export default function Projects() {
 
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const prev = prevInProgressRef.current;
+    const currentIds = new Set(inProgressJobs.map((j) => j.jobId));
+
+    const jobFinished = prev.some((j) => !currentIds.has(j.jobId));
+
+    if (jobFinished) {
+      loadJobs();
+    }
+
+    prevInProgressRef.current = inProgressJobs;
+  }, [inProgressJobs, loadJobs]);
 
   const projects = useMemo(() => {
     let list = [
